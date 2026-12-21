@@ -76,12 +76,13 @@ variable "config_map" {
   default     = {}
 }
 
-# secret_files: # (Optional) Secret file injection settings. Files are rendered as templates with pulled Secrets Manager values. Default: {}.
+# secret_files: # (Optional) Secret file injection settings. Files are rendered as templates with pulled Secrets Manager values, or copied as-is when external secrets are enabled (see expand_secrets). Default: {}.
 #   enabled: false           # (Optional) Create a Kubernetes Secret from files under absolute_path/values/files_path. Default: false.
 #   files_path: "secrets"    # (Optional) Folder below absolute_path/values containing secret templates. Default: "".
 #   mount_point: "/secrets"  # (Optional) Pod mount path injected through Helm overrides. Default: "".
+#   expand_secrets: false    # (Optional) Only applies when secrets.external_secrets.enabled is true: true renders the files as templates with the pulled Secrets Manager values (stored in Terraform state); false copies them as-is. Without external secrets, files are always rendered. Default: false.
 variable "secret_files" {
-  description = "Secret file injection settings. Files are rendered as templates with pulled Secrets Manager values."
+  description = "(Optional) Secret file injection settings. Files are rendered as templates with pulled Secrets Manager values, or copied as-is when external secrets are enabled unless expand_secrets is true. Default: {}."
   type        = any
   default     = {}
 }

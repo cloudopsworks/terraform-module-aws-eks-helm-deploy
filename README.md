@@ -135,10 +135,11 @@ config_map: # (Optional) ConfigMap file injection settings. Default: {}.
   files_path: "config" # (Optional) Folder below absolute_path/values containing ConfigMap files. Default: "".
   mount_point: "/config" # (Optional) Pod mount path injected through Helm overrides. Default: "".
 
-secret_files: # (Optional) Secret file injection settings. Files are rendered as templates with pulled Secrets Manager values. Default: {}.
+secret_files: # (Optional) Secret file injection settings. Files are rendered as templates with pulled Secrets Manager values, or copied as-is when external secrets are enabled (see expand_secrets). Default: {}.
   enabled: false # (Optional) Create a Kubernetes Secret from files under absolute_path/values/files_path. Default: false.
   files_path: "secrets" # (Optional) Folder below absolute_path/values containing secret templates. Default: "".
   mount_point: "/secrets" # (Optional) Pod mount path injected through Helm overrides. Default: "".
+  expand_secrets: false # (Optional) Only applies when secrets.external_secrets.enabled is true: true renders the files as templates with the pulled Secrets Manager values (stored in Terraform state); false copies them as-is. Without external secrets, files are always rendered. Default: false.
 
 secrets: # (Optional) AWS Secrets Manager pull and External Secrets Operator settings. Default: {}.
   secrets_path_filter: [] # (Optional) List of AWS Secrets Manager name filters/prefixes to read. Default: [].
@@ -375,7 +376,7 @@ Available targets:
 | <a name="input_namespace_annotations"></a> [namespace\_annotations](#input\_namespace\_annotations) | Annotations applied to the namespace when create\_namespace is true. | `any` | `{}` | no |
 | <a name="input_org"></a> [org](#input\_org) | Organization details | <pre>object({<br/>    organization_name = string<br/>    organization_unit = string<br/>    environment_type  = string<br/>    environment_name  = string<br/>  })</pre> | n/a | yes |
 | <a name="input_release"></a> [release](#input\_release) | Helm release metadata used by resources and labels. | `any` | `{}` | no |
-| <a name="input_secret_files"></a> [secret\_files](#input\_secret\_files) | Secret file injection settings. Files are rendered as templates with pulled Secrets Manager values. | `any` | `{}` | no |
+| <a name="input_secret_files"></a> [secret\_files](#input\_secret\_files) | (Optional) Secret file injection settings. Files are rendered as templates with pulled Secrets Manager values, or copied as-is when external secrets are enabled unless expand\_secrets is true. Default: {}. | `any` | `{}` | no |
 | <a name="input_secrets"></a> [secrets](#input\_secrets) | AWS Secrets Manager pull and External Secrets Operator settings. | `any` | `{}` | no |
 | <a name="input_spoke_def"></a> [spoke\_def](#input\_spoke\_def) | Spoke ID Number, must be a 3 digit number | `string` | `"001"` | no |
 | <a name="input_timeout"></a> [timeout](#input\_timeout) | Timeout in seconds for Helm release operations. | `number` | `300` | no |

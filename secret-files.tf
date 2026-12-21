@@ -11,6 +11,7 @@ locals {
   secret_files_path           = try(var.secret_files.files_path, "")
   secret_config_path          = local.secret_files_path != "" ? format("%s/%s", local.values_path, local.secret_files_path) : local.values_path
   secret_files_in_config_path = try(var.secret_files.enabled, false) == true ? fileset(local.secret_config_path, "*") : []
+  secret_files_raw            = local.external_secrets_enabled && !try(var.secret_files.expand_secrets, false)
   secret_index                = local.configmap_enabled ? 1 : 0
   secret_enabled              = try(var.secret_files.mount_point, "") != "" && try(var.secret_files.enabled, false) == true
   secret_mount_overrides = local.secret_enabled ? zipmap(
@@ -41,7 +42,7 @@ resource "kubernetes_secret" "secret_files" {
     }
   }
   data = {
-    for file in local.secret_files_in_config_path : file => local.external_secrets_enabled ? file("${local.secret_config_path}/${file}") : templatefile("${local.secret_config_path}/${file}", local.all_secrets_map)
+    for file in local.secret_files_in_config_path : file => local.secret_files_raw ? file("${local.secret_config_path}/${file}") : templatefile("${local.secret_config_path}/${file}", local.all_secrets_map)
     if !contains([".empty", ".placeholder"], file)
   }
 }

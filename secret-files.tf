@@ -41,7 +41,7 @@ resource "kubernetes_secret" "secret_files" {
     }
   }
   data = {
-    for file in local.secret_files_in_config_path : file => templatefile("${local.secret_config_path}/${file}", local.all_secrets_map)
+    for file in local.secret_files_in_config_path : file => local.external_secrets_enabled ? file("${local.secret_config_path}/${file}") : templatefile("${local.secret_config_path}/${file}", local.all_secrets_map)
     if !contains([".empty", ".placeholder"], file)
   }
 }

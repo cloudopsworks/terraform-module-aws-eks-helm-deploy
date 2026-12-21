@@ -56,7 +56,7 @@
 | <a name="input_namespace_annotations"></a> [namespace\_annotations](#input\_namespace\_annotations) | Annotations applied to the namespace when create\_namespace is true. | `any` | `{}` | no |
 | <a name="input_org"></a> [org](#input\_org) | Organization context used by naming and tagging. | <pre>object({<br/>    organization_name = string<br/>    organization_unit = string<br/>    environment_type  = string<br/>    environment_name  = string<br/>  })</pre> | n/a | yes |
 | <a name="input_release"></a> [release](#input\_release) | Helm release metadata used by resources and labels. | `any` | `{}` | no |
-| <a name="input_secret_files"></a> [secret\_files](#input\_secret\_files) | Secret file injection settings. Files are rendered as templates with pulled Secrets Manager values. | `any` | `{}` | no |
+| <a name="input_secret_files"></a> [secret\_files](#input\_secret\_files) | (Optional) Secret file injection settings. Files are rendered as templates with pulled Secrets Manager values, or copied as-is when external secrets are enabled unless expand\_secrets is true. Default: {}. | `any` | `{}` | no |
 | <a name="input_secrets"></a> [secrets](#input\_secrets) | AWS Secrets Manager pull and External Secrets Operator settings. | `any` | `{}` | no |
 | <a name="input_spoke_def"></a> [spoke\_def](#input\_spoke\_def) | Three-digit spoke identifier used in generated names. | `string` | `"001"` | no |
 | <a name="input_timeout"></a> [timeout](#input\_timeout) | Timeout in seconds for Helm release operations. | `number` | `300` | no |

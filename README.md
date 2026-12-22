@@ -120,6 +120,10 @@ secrets: # (Optional) AWS Secrets Manager pull and External Secrets Operator set
     store_name: "external-secrets-store" # (Optional) Existing SecretStore name when create_store is false. Default: "".
     refresh_interval: "1h" # (Optional) ExternalSecret refresh interval for Periodic refreshPolicy. Default: "1h".
     on_change: false # (Optional) Use OnChange refreshPolicy instead of Periodic. Default: false.
+    store: # (Optional) SecretStore authentication, used only when create_store is true. Default: {}.
+      iam_role_name: "" # (Optional) IAM role name the SecretStore assumes; resolved to its ARN. Ignored when iam_role_arn is set. Default: "".
+      iam_role_arn: "" # (Optional) IAM role ARN the SecretStore assumes. Takes precedence over iam_role_name. Default: "".
+      auth_service_account: "" # (Optional) Service account in the release namespace whose IRSA token authenticates to AWS (auth.jwt). Default: "" (controller identity).
 
 create_namespace: false # (Optional) Create the Kubernetes namespace when true; otherwise the namespace must already exist. Default: false.
 namespace_annotations: {} # (Optional) Annotations applied to the namespace when create_namespace is true. Default: {}.
@@ -325,6 +329,7 @@ Available targets:
 | [kubernetes_namespace.this](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace) | resource |
 | [kubernetes_secret.secret_files](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret) | resource |
 | [kubernetes_secret.secrets](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret) | resource |
+| [aws_iam_role.external_secrets_store_iam_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_role) | data source |
 | [aws_region.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/region) | data source |
 | [aws_secretsmanager_secret_version.secret](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/secretsmanager_secret_version) | data source |
 | [aws_secretsmanager_secrets.secrets](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/secretsmanager_secrets) | data source |

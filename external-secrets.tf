@@ -31,11 +31,21 @@ locals {
       }
     ] if !startswith(data.aws_secretsmanager_secret_version.secret[key].secret_string, "{")
   ])
-  external_secrets_data = concat(local.external_secrets_json, local.external_secrets_plain)
+  external_secrets_data          = concat(local.external_secrets_json, local.external_secrets_plain)
+  external_secrets_store_enabled = local.external_secrets_enabled && local.external_secrets_create_store && length(local.secrets_path_filter) > 0
+  external_secrets_store_role_arn = local.external_secrets_store_iam_role_arn != "" ? local.external_secrets_store_iam_role_arn : (
+    length(data.aws_iam_role.external_secrets_store_iam_role) > 0 ? data.aws_iam_role.external_secrets_store_iam_role[0].arn : ""
+  )
+}
+
+# The aws_iam_role data source only looks up by name; an ARN given in store.iam_role_arn is used as-is.
+data "aws_iam_role" "external_secrets_store_iam_role" {
+  count = local.external_secrets_store_enabled && local.external_secrets_store_iam_role_arn == "" && local.external_secrets_store_iam_role_name != "" ? 1 : 0
+  name  = local.external_secrets_store_iam_role_name
 }
 
 resource "kubernetes_manifest" "external_secret_store" {
-  count = local.external_secrets_enabled && local.external_secrets_create_store && length(local.secrets_path_filter) > 0 ? 1 : 0
+  count = local.external_secrets_store_enabled ? 1 : 0
   manifest = {
     apiVersion = "external-secrets.io/v1"
     kind       = "SecretStore"
@@ -45,10 +55,23 @@ resource "kubernetes_manifest" "external_secret_store" {
     }
     spec = {
       provider = {
-        aws = {
+        aws = merge({
           region  = data.aws_region.current.region
           service = "SecretsManager"
-        }
+          },
+          local.external_secrets_store_role_arn != "" ? {
+            role = local.external_secrets_store_role_arn
+          } : {},
+          local.external_secrets_store_sa_auth != "" ? {
+            auth = {
+              jwt = {
+                serviceAccountRef = {
+                  name = local.external_secrets_store_sa_auth
+                }
+              }
+            }
+          } : {}
+        )
       }
     }
   }

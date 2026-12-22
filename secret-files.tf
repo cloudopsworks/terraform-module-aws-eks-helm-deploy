@@ -11,7 +11,7 @@ locals {
   secret_files_path           = try(var.secret_files.files_path, "")
   secret_config_path          = local.secret_files_path != "" ? format("%s/%s", local.values_path, local.secret_files_path) : local.values_path
   secret_files_in_config_path = try(var.secret_files.enabled, false) == true ? fileset(local.secret_config_path, "*") : []
-  secret_files_raw            = local.external_secrets_enabled && !try(var.secret_files.expand_secrets, false)
+  secret_files_raw            = local.external_secrets_enabled && !local.external_secrets_expand_secrets
   secret_index                = local.configmap_enabled ? 1 : 0
   secret_enabled              = try(var.secret_files.mount_point, "") != "" && try(var.secret_files.enabled, false) == true
   secret_mount_overrides = local.secret_enabled ? zipmap(

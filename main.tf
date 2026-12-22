@@ -8,9 +8,13 @@
 #
 
 locals {
-  secrets_path_filter           = try(var.secrets.secrets_path_filter, [])
-  external_secrets_enabled      = try(var.secrets.external_secrets.enabled, false)
-  external_secrets_create_store = try(var.secrets.external_secrets.create_store, false)
+  secrets_path_filter                  = try(var.secrets.secrets_path_filter, [])
+  external_secrets_enabled             = try(var.secrets.external_secrets.enabled, false)
+  external_secrets_create_store        = try(var.secrets.external_secrets.create_store, false)
+  external_secrets_expand_secrets      = try(var.secret_files.expand_secrets, false)
+  external_secrets_store_iam_role_name = try(var.secrets.external_secrets.store.iam_role_name, "")        # Optional: looked up to an ARN; ignored when iam_role_arn is set
+  external_secrets_store_iam_role_arn  = try(var.secrets.external_secrets.store.iam_role_arn, "")         # Optional: role the SecretStore assumes; takes precedence over iam_role_name
+  external_secrets_store_sa_auth       = try(var.secrets.external_secrets.store.auth_service_account, "") # Optional: service account whose IRSA token authenticates the SecretStore
   secrets_overrides = length(local.secrets_path_filter) > 0 ? (local.external_secrets_enabled ? {
     "injectEnvFrom[0].secretRef.name" = kubernetes_manifest.external_secret[0].object.metadata.name
     } : {
